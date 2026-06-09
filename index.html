@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Rotinas — Equipe</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ee;
+    --surface: #ffffff;
+    --border: #e2ddd8;
+    --text: #1a1714;
+    --muted: #7a746e;
+    --bruna: #c0392b;
+    --bruna-soft: #fdf0ee;
+    --fabiana: #1a6b4a;
+    --fabiana-soft: #edf7f3;
+    --sueli: #1e4a8a;
+    --sueli-soft: #edf2fb;
+    --diario: #e67e22;
+    --semanal: #2980b9;
+    --mensal: #8e44ad;
+    --esporadico: #7f8c8d;
+    --accent: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border-bottom: 4px solid var(--accent);
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  header span {
+    font-size: 13px;
+    color: #aaa;
+    margin-left: auto;
+  }
+
+  .toolbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .toolbar label { font-size: 13px; color: var(--muted); font-weight: 500; margin-right: 4px; }
+
+  .filter-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .15s;
+    color: var(--text);
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .period-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  .main {
+    padding: 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Summary cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .person-card {
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .person-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .person-card.active-card { border-color: currentColor; }
+
+  .person-card.bruna   { background: var(--bruna-soft);   color: var(--bruna);   }
+  .person-card.fabiana { background: var(--fabiana-soft); color: var(--fabiana); }
+  .person-card.sueli   { background: var(--sueli-soft);   color: var(--sueli);   }
+
+  .person-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 3px 10px;
+    background: rgba(0,0,0,.08);
+  }
+
+  .count-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: .85;
+  }
+
+  /* Tables */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    margin-top: 8px;
+  }
+
+  .section-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 8px;
+    color: #fff;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .badge.bruna   { background: var(--bruna); }
+  .badge.fabiana { background: var(--fabiana); }
+  .badge.sueli   { background: var(--sueli); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 8px rgba(0,0,0,.05);
+    margin-bottom: 32px;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    background: var(--text);
+    color: #fff;
+    text-align: left;
+    padding: 11px 16px;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #faf9f7; }
+
+  td {
+    padding: 11px 16px;
+    vertical-align: middle;
+  }
+
+  td:first-child { font-weight: 500; }
+
+  .period-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .period-tag.diario    { background: #fef3e2; color: #b7600a; }
+  .period-tag.semanal   { background: #e8f4fb; color: #1a6699; }
+  .period-tag.mensal    { background: #f5ecfc; color: #6c2e99; }
+  .period-tag.esporadico{ background: #f0f0f0; color: #555; }
+
+  .status-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: all .15s;
+    background: #fff;
+    color: transparent;
+    user-select: none;
+  }
+  .status-check.done {
+    background: #27ae60;
+    border-color: #27ae60;
+    color: #fff;
+  }
+
+  /* Sugestões */
+  .sugestoes {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 2px dashed var(--border);
+    padding: 28px 32px;
+    margin-top: 8px;
+  }
+  .sugestoes h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 18px;
+  }
+  .sug-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .sug-item {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border-left: 4px solid var(--border);
+  }
+  .sug-item.bruna   { border-color: var(--bruna); }
+  .sug-item.fabiana { border-color: var(--fabiana); }
+  .sug-item.sueli   { border-color: var(--sueli); }
+  .sug-item h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .sug-item p  { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .hidden { display: none !important; }
+
+  .legend {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    font-size: 12px; align-items: center;
+    margin-left: auto;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+
+  .obs-field {
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    width: 180px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: #faf9f7;
+  }
+  .obs-field:focus { outline: 2px solid #c0392b44; }
+
+  @media (max-width: 900px) {
+    .summary, .sug-grid { grid-template-columns: 1fr; }
+    .main { padding: 20px; }
+    header { padding: 18px 20px; }
+    .toolbar { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div style="font-size:11px;color:#aaa;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase;">Gestão de Equipe</div>
+    <h1>Controle de Rotinas — Colaboradoras</h1>
+  </div>
+  <span id="hoje"></span>
+</header>
+
+<div class="toolbar">
+  <label>Filtrar por:</label>
+  <button class="filter-btn active" onclick="filtrar('todos')">Todas</button>
+  <button class="filter-btn" onclick="filtrar('Bruna')">Bruna</button>
+  <button class="filter-btn" onclick="filtrar('Fabiana')">Fabiana</button>
+  <button class="filter-btn" onclick="filtrar('Sueli')">Sueli</button>
+  <span style="width:1px;height:20px;background:var(--border);display:inline-block;"></span>
+  <button class="filter-btn" onclick="filtrarPeriodo('Diário')"><span class="period-dot" style="background:#e67e22"></span>Diário</button>
+  <button class="filter-btn" onclick="filtrarPeriodo('Semanal')"><span class="period-dot" style="background:#2980b9"></span>Semanal</button>
+  <button class="filter-btn" onclick="filtrarPeriodo('Mensal')"><span class="period-dot" style="background:#8e44ad"></span>Mensal</button>
+  <button class="filter-btn" onclick="filtrarPeriodo('Esporádico')"><span class="period-dot" style="background:#7f8c8d"></span>Esporádico</button>
+  <button class="filter-btn" onclick="filtrar('todos')" style="margin-left:auto">Limpar filtro</button>
+  <div class="legend">
+    <span><span class="period-dot" style="background:#e67e22"></span>Diário</span>
+    <span><span class="period-dot" style="background:#2980b9"></span>Semanal</span>
+    <span><span class="period-dot" style="background:#8e44ad"></span>Mensal</span>
+    <span><span class="period-dot" style="background:#7f8c8d"></span>Esporádico</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Summary cards -->
+  <div class="summary">
+    <div class="person-card bruna" onclick="filtrar('Bruna')">
+      <h2>Bruna</h2>
+      <div style="font-size:13px;opacity:.8;margin-top:2px">Operações · Estoque · Fiscal</div>
+      <div class="count-row">
+        <span>🗂 11 tarefas</span>
+        <span>📅 4 diárias · 5 semanais · 2 mensais</span>
+      </div>
+    </div>
+    <div class="person-card fabiana" onclick="filtrar('Fabiana')">
+      <h2>Fabiana</h2>
+      <div style="font-size:13px;opacity:.8;margin-top:2px">Anúncios · Plataformas · Suporte</div>
+      <div class="count-row">
+        <span>🗂 12 tarefas</span>
+        <span>📅 4 diárias · 4 semanais · 1 mensal · 3 esp.</span>
+      </div>
+    </div>
+    <div class="person-card sueli" onclick="filtrar('Sueli')">
+      <h2>Sueli</h2>
+      <div style="font-size:13px;opacity:.8;margin-top:2px">Supervisão · Fulls · Compras · Gestão</div>
+      <div class="count-row">
+        <span>🗂 26 tarefas</span>
+        <span>📅 11 diárias · 12 semanais · 3 mensais</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRUNA -->
+  <div class="pessoa-bloco" data-pessoa="Bruna">
+    <div class="section-header">
+      <span class="badge bruna">Bruna</span>
+      <h3>Tarefas — Bruna</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px">✓</th>
+          <th style="width:55%">Tarefa</th>
+          <th>Periodicidade</th>
+          <th>Observações</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-bruna"></tbody>
+    </table>
+  </div>
+
+  <!-- FABIANA -->
+  <div class="pessoa-bloco" data-pessoa="Fabiana">
+    <div class="section-header">
+      <span class="badge fabiana">Fabiana</span>
+      <h3>Tarefas — Fabiana</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px">✓</th>
+          <th style="width:55%">Tarefa</th>
+          <th>Periodicidade</th>
+          <th>Observações</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-fabiana"></tbody>
+    </table>
+  </div>
+
+  <!-- SUELI -->
+  <div class="pessoa-bloco" data-pessoa="Sueli">
+    <div class="section-header">
+      <span class="badge sueli">Sueli</span>
+      <h3>Tarefas — Sueli</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px">✓</th>
+          <th style="width:55%">Tarefa</th>
+          <th>Periodicidade</th>
+          <th>Observações</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-sueli"></tbody>
+    </table>
+  </div>
+
+  <!-- SUGESTÕES -->
+  <div class="sugestoes">
+    <h3>💡 Sugestões de Melhoria e Tarefas a Acrescentar</h3>
+    <div class="sug-grid">
+
+      <div class="sug-item bruna">
+        <h4>Bruna — Sugestões</h4>
+        <p>📌 <b>Conciliação de reembolsos ML</b> — o controle de devoluções excetua ML; seria útil um acompanhamento específico das devoluções Mercado Livre.<br><br>
+        📌 <b>Conferência de NFs emitidas x boletos pagos</b> — cruzamento mensal para evitar divergências contábeis.<br><br>
+        📌 <b>Registro de erros de etiqueta</b> — log diário de etiquetas reimpressas para identificar causas recorrentes.</p>
+      </div>
+
+      <div class="sug-item fabiana">
+        <h4>Fabiana — Sugestões</h4>
+        <p>📌 <b>Relatório semanal de anúncios inativos</b> — mapeamento dos anúncios pausados ou suspensos para ação imediata.<br><br>
+        📌 <b>Controle de promoções ativas</b> — planilha com datas de início/fim das promoções em todas as plataformas.<br><br>
+        📌 <b>Acompanhamento de reviews e reclamações</b> — monitorar avaliações negativas diariamente e registrar ações tomadas.</p>
+      </div>
+
+      <div class="sug-item sueli">
+        <h4>Sueli — Sugestões</h4>
+        <p>📌 <b>Relatório semanal de KPIs para Sibele</b> — resumo consolidado: vendas, giro de estoque, pendências críticas.<br><br>
+        📌 <b>Controle de performance de fornecedores</b> — prazo de entrega x prometido, qualidade e índice de devolução.<br><br>
+        📌 <b>Mapa de cobertura de estoque</b> — dias de estoque disponível por SKU para antecipar rupturas.</p>
+      </div>
+
+      <div class="sug-item" style="border-color:#e67e22">
+        <h4>🔄 Processos Compartilhados (a distribuir)</h4>
+        <p>📌 <b>Backup semanal das planilhas</b> — quem é o responsável? Definir dono único.<br><br>
+        📌 <b>Reunião rápida semanal de alinhamento</b> — 15 min entre Sueli, Bruna e Fabiana para resolver pendências sem escalar para Sibele.<br><br>
+        📌 <b>Controle de metas mensais por pessoa</b> — indicadores individuais para avaliação de desempenho.</p>
+      </div>
+
+      <div class="sug-item" style="border-color:#8e44ad">
+        <h4>📋 Processos sem dono definido</h4>
+        <p>📌 <b>Atendimento pós-venda</b> — quem centraliza reclamações de clientes além dos chats?<br><br>
+        📌 <b>Controle de prazo de envio</b> — monitoramento do SLA de despacho por plataforma.<br><br>
+        📌 <b>Atualização de NCMs e fichas de produto</b> — tarefa esporádica que pode ficar sem dono.</p>
+      </div>
+
+      <div class="sug-item" style="border-color:#27ae60">
+        <h4>✅ Boas práticas a implementar</h4>
+        <p>📌 <b>Checklist diário por pessoa</b> — cada colaboradora confirma conclusão das tarefas diárias no grupo.<br><br>
+        📌 <b>Indicador de tarefas concluídas</b> — usar este painel para marcar ✓ e gerar histórico de execução.<br><br>
+        📌 <b>Procedimento escrito (POP)</b> — documentar os processos críticos para facilitar substituição e treinamento.</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const tarefas = {
+  bruna: [
+    { desc: "Impressão das Etiquetas DBA", periodo: "Diário" },
+    { desc: "Suporte nos chats", periodo: "Diário" },
+    { desc: "Inclusão e exclusão de estoque", periodo: "Diário" },
+    { desc: "Controle de devoluções (planilha) — Exceto Mercado Livre", periodo: "Semanal" },
+    { desc: "Lançamento de Notas Fiscais e Boletos", periodo: "Semanal" },
+    { desc: "Impressão de Etiquetas Full", periodo: "Semanal" },
+    { desc: "Conferência de estoque", periodo: "Semanal" },
+    { desc: "Controle de devoluções no Bling", periodo: "Semanal" },
+    { desc: "Atualização Resumo Financeiro — Mercado Turbo", periodo: "Semanal" },
+    { desc: "Envio Notas Fiscais Contabilidade", periodo: "Mensal" },
+    { desc: "Conferência de Reembolsos", periodo: "Mensal" },
+  ],
+  fabiana: [
+    { desc: "Suporte para etiquetas", periodo: "Diário" },
+    { desc: "Suporte dos Chats", periodo: "Diário" },
+    { desc: "Reposição de Estoque nas Plataformas", periodo: "Diário" },
+    { desc: "Atender demandas esporádicas Sueli", periodo: "Diário" },
+    { desc: "Anúncios (criação e gestão)", periodo: "Semanal" },
+    { desc: "Retificação de anúncios (enunciados, preços, fotos, descrições)", periodo: "Semanal" },
+    { desc: "Exportação de anúncios", periodo: "Semanal" },
+    { desc: "Inclusão de variações nos anúncios existentes", periodo: "Semanal" },
+    { desc: "Conferência de Registro de Ponto", periodo: "Mensal" },
+    { desc: "Promoções Shein Estrela / Shein Stillo", periodo: "Mensal" },
+    { desc: "Inclusão de Novas Plataformas", periodo: "Esporádico" },
+    { desc: "Inclusão FBA / NCM Amazons", periodo: "Esporádico" },
+  ],
+  sueli: [
+    { desc: "Supervisão de reposição de estoque nas plataformas", periodo: "Diário" },
+    { desc: "Gestão de estoque (recebimento, exclusão e inclusão de produtos)", periodo: "Diário" },
+    { desc: "Supervisão e orientação de pedidos pendentes, BOs e chats", periodo: "Diário" },
+    { desc: "Conferência diária de separação dos pedidos", periodo: "Diário" },
+    { desc: "Verificação e retificação de preços nas plataformas", periodo: "Diário" },
+    { desc: "Periódicamente ver o que não está saindo (ação ou anúncio)", periodo: "Diário" },
+    { desc: "Elaborar cálculo diário de vendas e enviar no grupo", periodo: "Diário" },
+    { desc: "Supervisão da organização e limpeza dos ambientes", periodo: "Diário" },
+    { desc: "Supervisionar e garantir que funções de todos sejam concluídas", periodo: "Diário" },
+    { desc: "Monitoramento de pendências, erros e não conformidades", periodo: "Diário" },
+    { desc: "Alterar status das vendas nos fulls Amazon para atendidos", periodo: "Diário" },
+    { desc: "Pedidos de Compras de todos os fornecedores", periodo: "Semanal" },
+    { desc: "Controle de pedidos de materiais internos (papelão, embalagens, etiquetas)", periodo: "Semanal" },
+    { desc: "Conferência dos pedidos solicitados (fornecedores)", periodo: "Semanal" },
+    { desc: "Ajuste na planilha de custo dos produtos", periodo: "Semanal" },
+    { desc: "Fulls Amazons Stillo, Estrela e Sinay", periodo: "Semanal" },
+    { desc: "Fulls Mercado Livre Stillo (conferência de estoque e finalização)", periodo: "Semanal" },
+    { desc: "Full Shein Estrela", periodo: "Semanal" },
+    { desc: "Full Shein Stillo", periodo: "Semanal" },
+    { desc: "Análise de preços e fretes nos fulls Sheins e Amazons", periodo: "Semanal" },
+    { desc: "Emissão de NFs de Devolução (Fornecedores)", periodo: "Semanal" },
+    { desc: "Planilhar e controlar recebimento dos pagamentos de devoluções de fornecedores", periodo: "Semanal" },
+    { desc: "Planilhar e controlar envios e faturamentos dos correios", periodo: "Semanal" },
+    { desc: "Planilhar e controlar pagamentos de devoluções de clientes", periodo: "Semanal" },
+    { desc: "Conferência da Folha de Ponto", periodo: "Mensal" },
+    { desc: "Fechamento das planilhas de despesas", periodo: "Mensal" },
+    { desc: "Organização dos aniversários (bolo, salgados, refris, descartáveis)", periodo: "Mensal" },
+    { desc: "Limpeza do banheiro (nos dias dela)", periodo: "Semanal" },
+    { desc: "Promoções das Plataformas", periodo: "Esporádico" },
+  ]
+};
+
+function periodoClass(p) {
+  if (!p) return 'esporadico';
+  const lp = p.toLowerCase();
+  if (lp.includes('diário') || lp.includes('diario') || lp.includes('diariamente')) return 'diario';
+  if (lp.includes('semanal')) return 'semanal';
+  if (lp.includes('mensal')) return 'mensal';
+  return 'esporadico';
+}
+
+function periodoLabel(p) {
+  if (!p) return 'Esporádico';
+  const lp = p.toLowerCase();
+  if (lp.includes('diário') || lp.includes('diario') || lp.includes('diariamente')) return 'Diário';
+  if (lp.includes('semanal')) return 'Semanal';
+  if (lp.includes('mensal')) return 'Mensal';
+  return 'Esporádico';
+}
+
+function renderTabela(id, lista, pessoa) {
+  const tbody = document.getElementById(id);
+  tbody.innerHTML = '';
+  lista.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    const cls = periodoClass(t.periodo);
+    const label = periodoLabel(t.periodo);
+    tr.dataset.periodo = label;
+    tr.innerHTML = `
+      <td>
+        <div class="status-check" onclick="toggleCheck(this)" title="Marcar como concluída">✓</div>
+      </td>
+      <td>${t.desc}</td>
+      <td><span class="period-tag ${cls}"><span class="period-dot" style="background:${cls==='diario'?'#e67e22':cls==='semanal'?'#2980b9':cls==='mensal'?'#8e44ad':'#7f8c8d'}"></span>${label}</span></td>
+      <td><input class="obs-field" placeholder="Observação..." /></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+}
+
+function filtrar(pessoa) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.pessoa-bloco').forEach(bloco => {
+    if (pessoa === 'todos' || bloco.dataset.pessoa === pessoa) {
+      bloco.classList.remove('hidden');
+    } else {
+      bloco.classList.add('hidden');
+    }
+  });
+  // Reset period filter
+  document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('hidden'));
+}
+
+function filtrarPeriodo(periodo) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.pessoa-bloco').forEach(bloco => bloco.classList.remove('hidden'));
+  document.querySelectorAll('tbody tr').forEach(tr => {
+    if (tr.dataset.periodo !== periodo) {
+      tr.classList.add('hidden');
+    } else {
+      tr.classList.remove('hidden');
+    }
+  });
+}
+
+// Init
+renderTabela('tbody-bruna', tarefas.bruna, 'bruna');
+renderTabela('tbody-fabiana', tarefas.fabiana, 'fabiana');
+renderTabela('tbody-sueli', tarefas.sueli, 'sueli');
+
+const hoje = new Date().toLocaleDateString('pt-BR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+document.getElementById('hoje').textContent = hoje;
+</script>
+</body>
+</html>
